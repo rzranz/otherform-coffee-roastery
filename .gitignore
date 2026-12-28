@@ -31,6 +31,12 @@ pnpm-debug.log*
 .agent/
 skills-lock.json
 
+# local remotion, PRDs, and internal audits (never push to git)
+remotion/
+anti-slop/
+*prd*.md
+*PRD*.md
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
