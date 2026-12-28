@@ -436,6 +436,73 @@ export async function createPosOrder(input: {
   return order;
 }
 
+export async function createWhatsAppOrder(input: {
+  customerName: string;
+  notes: string;
+  items: PosOrderItem[];
+}): Promise<PosOrder> {
+  const subtotal = input.items.reduce((sum, item) => sum + item.lineTotal, 0);
+  const total = subtotal;
+
+  const now = new Date();
+  const stamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}${String(
+    now.getDate()
+  ).padStart(2, "0")}-${String(now.getHours()).padStart(2, "0")}${String(
+    now.getMinutes()
+  ).padStart(2, "0")}${String(now.getSeconds()).padStart(2, "0")}`;
+  const orderNumber = `WA-${stamp}`;
+  const noteText = input.notes.trim()
+    ? `[WhatsApp Order] ${input.notes.trim()}`
+    : "[WhatsApp Order] Incoming storefront checkout";
+
+  const supabase = getSupabaseServerClient();
+  if (supabase) {
+    const { data, error } = await supabase
+      .from("pos_orders")
+      .insert({
+        order_number: orderNumber,
+        customer_name: input.customerName.trim() || "WhatsApp Customer",
+        payment_method: "Transfer",
+        subtotal,
+        discount: 0,
+        total,
+        amount_paid: 0,
+        change_amount: 0,
+        notes: noteText,
+        items: input.items,
+        created_by: "WhatsApp Web",
+      })
+      .select("*")
+      .single();
+
+    if (error) {
+      throw new Error(`Supabase createWhatsAppOrder failed: ${error.message}`);
+    }
+    return rowToOrder(data as OrderRow);
+  }
+
+  const db = await readLocalDb();
+  const order: PosOrder = {
+    id: crypto.randomUUID(),
+    orderNumber,
+    customerName: input.customerName.trim() || "WhatsApp Customer",
+    paymentMethod: "Transfer",
+    subtotal,
+    discount: 0,
+    total,
+    amountPaid: 0,
+    changeAmount: 0,
+    notes: noteText,
+    items: input.items,
+    createdBy: "WhatsApp Web",
+    createdAt: now.toISOString(),
+  };
+
+  db.orders.unshift(order);
+  await writeLocalDb(db);
+  return order;
+}
+
 export async function getBrandSettings(): Promise<BrandSettings> {
   const supabase = getSupabaseServerClient();
   if (supabase) {

@@ -22,6 +22,7 @@ export function CartDrawer() {
   const [customerName, setCustomerName] = useState("");
   const [notes, setNotes] = useState("");
   const [copied, setCopied] = useState(false);
+  const [submittingWa, setSubmittingWa] = useState(false);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -34,9 +35,10 @@ export function CartDrawer() {
 
   if (!isOpen) return null;
 
-  const buildOrderMessage = () => {
+  const buildOrderMessage = (orderRef?: string) => {
     const lines = [
       "Hello Other Form Roastery, I would like to place a bean order:",
+      ...(orderRef ? [`Order Ref: ${orderRef}`] : []),
       "",
       ...items.map((item, idx) => {
         const tierLabel = item.bean.tier === "premium" ? "[Reserve]" : "[Regular]";
@@ -56,9 +58,38 @@ export function CartDrawer() {
     return lines.join("\n");
   };
 
-  const handleWhatsAppCheckout = () => {
+  const handleWhatsAppCheckout = async () => {
+    if (submittingWa || items.length === 0) return;
+    setSubmittingWa(true);
+    let orderRef: string | undefined;
+
+    try {
+      const res = await fetch("/api/orders/whatsapp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          customerName: customerName.trim() || "WhatsApp Customer",
+          notes: notes.trim(),
+          items: items.map((item) => ({
+            beanId: item.bean.id,
+            weight: item.weight,
+            grind: item.grind,
+            quantity: item.quantity,
+          })),
+        }),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as { order?: { orderNumber?: string } };
+        orderRef = data.order?.orderNumber;
+      }
+    } catch {
+      // Still open WhatsApp even if logging fails
+    } finally {
+      setSubmittingWa(false);
+    }
+
     const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-      buildOrderMessage()
+      buildOrderMessage(orderRef)
     )}`;
     window.open(url, "_blank", "noopener,noreferrer");
   };
@@ -247,10 +278,11 @@ export function CartDrawer() {
             <div className="mt-4 flex flex-col gap-2.5">
               <button
                 type="button"
-                onClick={handleWhatsAppCheckout}
-                className="min-h-12 w-full bg-[#1C1510] px-5 py-3 text-sm font-semibold text-[#F3EAE0] transition-colors hover:bg-[#946832]"
+                onClick={() => void handleWhatsAppCheckout()}
+                disabled={submittingWa}
+                className="min-h-12 w-full bg-[#1C1510] px-5 py-3 text-sm font-semibold text-[#F3EAE0] transition-colors hover:bg-[#946832] disabled:opacity-60"
               >
-                Order via WhatsApp
+                {submittingWa ? "Recording Order & Opening WhatsApp..." : "Order via WhatsApp"}
               </button>
 
               <div className="flex gap-2">

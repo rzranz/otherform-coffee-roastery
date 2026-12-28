@@ -106,6 +106,7 @@ export default function AdminPosPage() {
 
   // View state
   const [activeTab, setActiveTab] = useState<PosTab>("register");
+  const [orderSourceFilter, setOrderSourceFilter] = useState<"all" | "whatsapp" | "pos">("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [tierFilter, setTierFilter] = useState<TierFilter>("All");
   const [selections, setSelections] = useState<Record<string, BeanSelection>>({});
@@ -1226,32 +1227,73 @@ export default function AdminPosPage() {
                   {orders.length}
                 </p>
                 <p className="mt-1 text-xs text-[#5C4A3D]">
-                  Showing up to 50 most recent POS tickets
+                  {
+                    orders.filter(
+                      (o) => o.createdBy === "WhatsApp Web" || o.orderNumber.startsWith("WA-")
+                    ).length
+                  }{" "}
+                  from WhatsApp &middot;{" "}
+                  {
+                    orders.filter(
+                      (o) => o.createdBy !== "WhatsApp Web" && !o.orderNumber.startsWith("WA-")
+                    ).length
+                  }{" "}
+                  from POS Kasir
                 </p>
               </div>
             </div>
 
             {/* Orders Table / List */}
             <div className="overflow-hidden rounded-2xl border border-[#E2D4C3] bg-[#FAF6F0] shadow-xs">
-              <div className="flex items-center justify-between border-b border-[#E2D4C3] px-5 py-4">
+              <div className="flex flex-col justify-between gap-3 border-b border-[#E2D4C3] px-5 py-4 sm:flex-row sm:items-center">
                 <div>
                   <h2 className="font-display text-xl font-semibold text-[#231A14]">
                     Recent Transactions
                   </h2>
                   <p className="text-xs text-[#5C4A3D]">
-                    Click Receipt on any order to inspect or print a copy.
+                    Includes both walk-in POS sales and incoming customer WhatsApp orders.
                   </p>
+                </div>
+
+                <div className="flex flex-wrap gap-1.5">
+                  {(
+                    [
+                      { id: "all", label: "All Orders" },
+                      { id: "whatsapp", label: "WhatsApp Orders" },
+                      { id: "pos", label: "POS Kasir" },
+                    ] as const
+                  ).map((tab) => (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setOrderSourceFilter(tab.id)}
+                      className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                        orderSourceFilter === tab.id
+                          ? "bg-[#1C1510] text-[#F3EAE0]"
+                          : "border border-[#D8C9B8] bg-[#F6EFE6] text-[#5C4A3D] hover:border-[#B8864B] hover:text-[#231A14]"
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
                 </div>
               </div>
 
-              {orders.length === 0 ? (
+              {orders.filter((order) => {
+                const isWa =
+                  order.createdBy === "WhatsApp Web" ||
+                  order.orderNumber.startsWith("WA-");
+                if (orderSourceFilter === "whatsapp") return isWa;
+                if (orderSourceFilter === "pos") return !isWa;
+                return true;
+              }).length === 0 ? (
                 <div className="px-6 py-12 text-center">
                   <Receipt className="mx-auto mb-3 h-8 w-8 text-[#B8864B]" />
                   <p className="font-display text-xl font-medium text-[#231A14]">
-                    No POS orders yet
+                    No orders found
                   </p>
                   <p className="mt-1 text-xs text-[#5C4A3D]">
-                    Completed sales from the Cashier Register will appear here.
+                    Completed POS sales and incoming WhatsApp customer orders will appear here.
                   </p>
                 </div>
               ) : (
@@ -1268,15 +1310,39 @@ export default function AdminPosPage() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#EFE5D8]">
-                      {orders.map((order) => (
+                      {orders
+                        .filter((order) => {
+                          const isWa =
+                            order.createdBy === "WhatsApp Web" ||
+                            order.orderNumber.startsWith("WA-");
+                          if (orderSourceFilter === "whatsapp") return isWa;
+                          if (orderSourceFilter === "pos") return !isWa;
+                          return true;
+                        })
+                        .map((order) => {
+                          const isWa =
+                            order.createdBy === "WhatsApp Web" ||
+                            order.orderNumber.startsWith("WA-");
+                          return (
                         <tr
                           key={order.id}
                           className="transition-colors hover:bg-[#F6EFE6]"
                         >
                           <td className="px-5 py-3.5 align-top">
-                            <p className="font-mono text-xs font-semibold text-[#231A14]">
-                              {order.orderNumber}
-                            </p>
+                            <div className="flex items-center gap-2">
+                              <p className="font-mono text-xs font-semibold text-[#231A14]">
+                                {order.orderNumber}
+                              </p>
+                              <span
+                                className={`rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
+                                  isWa
+                                    ? "bg-emerald-900/15 text-emerald-900"
+                                    : "bg-[#B8864B]/20 text-[#7A4B2A]"
+                                }`}
+                              >
+                                {isWa ? "WhatsApp" : "POS"}
+                              </span>
+                            </div>
                             <p className="mt-0.5 text-[11px] text-[#5C4A3D]">
                               {formatDateTime(order.createdAt)}
                             </p>
@@ -1336,7 +1402,8 @@ export default function AdminPosPage() {
                             </button>
                           </td>
                         </tr>
-                      ))}
+                          );
+                        })}
                     </tbody>
                   </table>
                 </div>
