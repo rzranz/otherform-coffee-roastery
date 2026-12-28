@@ -78,14 +78,13 @@ export function Footer() {
                 <span>Location: [REAL DATA]</span>
               </li>
               <li>
-                {/* TODO: Replace with Other Form's official WhatsApp number */}
                 <a
-                  href="https://wa.me/6281200000000"
+                  href="https://wa.me/6287777913577"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-[#D4A36A] underline underline-offset-4 transition-colors hover:text-[#F3EAE0]"
                 >
-                  WhatsApp Roastery Desk (Placeholder)
+                  WhatsApp: +62 877-7791-3577
                 </a>
               </li>
             </ul>

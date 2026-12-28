@@ -5,9 +5,8 @@ import { Check, Copy, Minus, Plus, Trash2, X } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { formatIDR } from "@/data/beans";
 
-// TODO: Replace placeholder with Other Form's official WhatsApp number (international format without +)
-const WHATSAPP_NUMBER = "6281200000000";
-const IS_PLACEHOLDER_WHATSAPP = WHATSAPP_NUMBER === "6281200000000";
+// Official Other Form WhatsApp number (international format without +)
+const WHATSAPP_NUMBER = "6287777913577";
 
 export function CartDrawer() {
   const {
@@ -41,7 +40,7 @@ export function CartDrawer() {
       "",
       ...items.map((item, idx) => {
         const tierLabel = item.bean.tier === "premium" ? "[Reserve]" : "[Regular]";
-        return `${idx + 1}. ${tierLabel} ${item.bean.name} (${item.weight}g, ${item.grind}) x${item.quantity} = ${formatIDR(item.unitPrice * item.quantity)}`;
+        return `${idx + 1}. ${tierLabel} ${item.bean.name} | ID: ${item.bean.id} (${item.bean.lotCode}) | ${item.weight}g, ${item.grind} x${item.quantity} = ${formatIDR(item.unitPrice * item.quantity)}`;
       }),
       "",
       `Estimated Subtotal: ${formatIDR(subtotal)}`,
@@ -246,14 +245,6 @@ export function CartDrawer() {
             </div>
 
             <div className="mt-4 flex flex-col gap-2.5">
-              {IS_PLACEHOLDER_WHATSAPP && (
-                <p className="border border-[#946832]/30 bg-[#FAF6F0] px-3 py-2 text-[11px] leading-relaxed text-[#5C4A3D]">
-                  [PLACEHOLDER] WhatsApp destination is not configured yet. Update{" "}
-                  <code className="font-semibold text-[#231A14]">WHATSAPP_NUMBER</code> in{" "}
-                  <code className="font-semibold text-[#231A14]">CartDrawer.tsx</code> before
-                  launch, or use Copy Order Text below.
-                </p>
-              )}
               <button
                 type="button"
                 onClick={handleWhatsAppCheckout}
