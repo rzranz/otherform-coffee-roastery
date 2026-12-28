@@ -26,6 +26,11 @@ pnpm-debug.log*
 # local fallback db
 /data/
 
+# local agent skills (never push to git)
+.agents/
+.agent/
+skills-lock.json
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
