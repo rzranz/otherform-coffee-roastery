@@ -89,6 +89,16 @@ export function Footer() {
                   WhatsApp: +62 877-7791-3577
                 </a>
               </li>
+              <li>
+                <a
+                  href="https://www.instagram.com/otherformcoffee"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[#C4B3A2] underline underline-offset-4 transition-colors hover:text-[#D4A36A]"
+                >
+                  Instagram: @otherformcoffee
+                </a>
+              </li>
             </ul>
           </div>
         </div>

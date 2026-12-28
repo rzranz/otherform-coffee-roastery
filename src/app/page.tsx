@@ -12,9 +12,9 @@ import { useCart } from "@/context/CartContext";
 import { useBeans } from "@/hooks/useBeans";
 
 const HOME_CURATION_IDS = [
-  "panama-boquete-geisha",
-  "colombia-huila-peach-jasmine",
-  "java-preanger-honey",
+  "halu-specialty",
+  "choco-berry-tiramisu-pangalengan",
+  "pangalengan-honey",
 ];
 
 export default function HomePage() {
