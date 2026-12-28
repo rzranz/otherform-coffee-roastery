@@ -22,6 +22,11 @@ export const metadata: Metadata = {
   title: "Other Form | Specialty Coffee Roastery",
   description:
     "Small-batch specialty coffee roastery crafting single-origin, botanical infused, and micro-lot reserve beans with warm, deliberate precision.",
+  icons: {
+    icon: "/images/otherform-favicon.png",
+    shortcut: "/images/otherform-favicon.png",
+    apple: "/images/otherform-favicon.png",
+  },
 };
 
 export default function RootLayout({
