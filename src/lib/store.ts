@@ -53,7 +53,11 @@ interface LocalDb {
   brand?: BrandSettings;
 }
 
-const LOCAL_DB_PATH = path.join(process.cwd(), "data", "local-db.json");
+const LOCAL_DB_PATH = process.env.VERCEL
+  ? path.join("/tmp", "otherform-local-db.json")
+  : path.join(process.cwd(), "data", "local-db.json");
+
+let memoryFallbackDb: LocalDb | null = null;
 
 function seedDefaultBeans(): CoffeeBean[] {
   return COFFEE_BEANS.map((b) => ({
@@ -73,18 +77,25 @@ async function readLocalDb(): Promise<LocalDb> {
   } catch {
     // Initialize fresh local DB
   }
+  if (memoryFallbackDb) return memoryFallbackDb;
   const initial: LocalDb = {
     beans: seedDefaultBeans(),
     orders: [],
     brand: { ...DEFAULT_BRAND_SETTINGS },
   };
+  memoryFallbackDb = initial;
   await writeLocalDb(initial);
   return initial;
 }
 
 async function writeLocalDb(db: LocalDb): Promise<void> {
-  await fs.mkdir(path.dirname(LOCAL_DB_PATH), { recursive: true });
-  await fs.writeFile(LOCAL_DB_PATH, JSON.stringify(db, null, 2), "utf8");
+  memoryFallbackDb = db;
+  try {
+    await fs.mkdir(path.dirname(LOCAL_DB_PATH), { recursive: true });
+    await fs.writeFile(LOCAL_DB_PATH, JSON.stringify(db, null, 2), "utf8");
+  } catch {
+    // Keep in-memory fallback on read-only filesystems
+  }
 }
 
 // Map Supabase snake_case row <-> CoffeeBean camelCase
