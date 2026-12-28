@@ -55,6 +55,21 @@ create table if not exists public.site_settings (
   updated_at timestamptz not null default now()
 );
 
+-- 3. Auto-update updated_at function & triggers
+create or replace function public.handle_updated_at()
+returns trigger as $$
+begin
+  new.updated_at = now();
+  return new;
+end;
+$$ language plpgsql;
+
+drop trigger if exists set_beans_updated_at on public.beans;
+create trigger set_beans_updated_at
+  before update on public.beans
+  for each row
+  execute function public.handle_updated_at();
+
 drop trigger if exists set_site_settings_updated_at on public.site_settings;
 create trigger set_site_settings_updated_at
   before update on public.site_settings
@@ -74,21 +89,6 @@ values (
   '{"logoUrl":null,"logoAlt":"Other Form Coffee Roastery","logoHeight":36,"showWordmarkWithLogo":true}'::jsonb
 )
 on conflict (key) do nothing;
-
--- 3. Auto-update updated_at trigger for beans
-create or replace function public.handle_updated_at()
-returns trigger as $$
-begin
-  new.updated_at = now();
-  return new;
-end;
-$$ language plpgsql;
-
-drop trigger if exists set_beans_updated_at on public.beans;
-create trigger set_beans_updated_at
-  before update on public.beans
-  for each row
-  execute function public.handle_updated_at();
 
 -- 4. Row Level Security (RLS)
 alter table public.beans enable row level security;
