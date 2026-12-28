@@ -86,7 +86,7 @@ create policy "Public can read site settings"
 insert into public.site_settings (key, value)
 values (
   'brand',
-  '{"logoUrl":null,"logoAlt":"Other Form Coffee Roastery","logoHeight":36,"showWordmarkWithLogo":true}'::jsonb
+  '{"logoUrl":"/images/otherform-mark.png","logoAlt":"Other Form Coffee Roastery","logoHeight":40,"showWordmarkWithLogo":true}'::jsonb
 )
 on conflict (key) do nothing;
 

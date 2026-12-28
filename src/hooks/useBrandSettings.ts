@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import type { BrandSettings } from "@/lib/store";
 
 const INITIAL_BRAND: BrandSettings = {
-  logoUrl: "/images/otherform-logo.jpg",
+  logoUrl: "/images/otherform-mark.png",
   logoAlt: "Other Form Coffee Roastery",
   logoHeight: 40,
   showWordmarkWithLogo: true,

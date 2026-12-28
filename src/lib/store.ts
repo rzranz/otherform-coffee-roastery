@@ -41,7 +41,7 @@ export interface BrandSettings {
 }
 
 export const DEFAULT_BRAND_SETTINGS: BrandSettings = {
-  logoUrl: "/images/otherform-logo.jpg",
+  logoUrl: "/images/otherform-mark.png",
   logoAlt: "Other Form Coffee Roastery",
   logoHeight: 40,
   showWordmarkWithLogo: true,
