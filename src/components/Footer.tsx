@@ -72,10 +72,12 @@ export function Footer() {
             </p>
             <ul className="mt-4 space-y-2.5 text-sm text-[#C4B3A2]">
               <li>
-                <span>Roast Schedule: [REAL DATA]</span>
+                <span className="leading-relaxed">
+                  Jl. Neglawarna No.20 Komplek Neglasari 1, Pasanggrahan, Ujung Berung
+                </span>
               </li>
               <li>
-                <span>Location: [REAL DATA]</span>
+                <span>Small-batch roastery &amp; direct bean orders</span>
               </li>
               <li>
                 <a

@@ -1361,9 +1361,15 @@ export default function AdminPosPage() {
                 <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#D4A36A] print:text-neutral-600">
                   Other Form Coffee Roastery
                 </p>
+                <p className="mt-0.5 text-[11px] text-[#C4B3A2] print:text-neutral-600">
+                  Jl. Neglawarna No.20 Komplek Neglasari 1, Pasanggrahan, Ujung Berung
+                </p>
+                <p className="text-[11px] text-[#C4B3A2] print:text-neutral-600">
+                  WhatsApp: +62 877-7791-3577
+                </p>
                 <h2
                   id="receipt-modal-title"
-                  className="font-display text-xl font-semibold"
+                  className="font-display mt-1 text-xl font-semibold"
                 >
                   Official POS Receipt
                 </h2>
